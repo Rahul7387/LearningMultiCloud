@@ -44,6 +44,37 @@ Brief Steps:
 
 ● Verify the full structure: ls -lR /home/ec2-user/webapp/
 
+----------------------------**Solution:**------------------------------------------------------------
+# Create all directories
+sudo mkdir -p /home/ec2-user/webapp/scripts /home/ec2-user/webapp/logs /home/ec2-user/webapp/config
+
+# Create app.conf with content
+sudo bash -c 'cat > /home/ec2-user/webapp/config/app.conf << EOF
+APP_NAME=WebApp
+PORT=8080
+EOF'
+
+# Create empty log file
+sudo touch /home/ec2-user/webapp/logs/app.log
+
+# Verify 0 bytes
+ls -l /home/ec2-user/webapp/logs/app.log
+
+# Set permissions
+sudo chmod 755 /home/ec2-user/webapp/scripts
+sudo chmod 644 /home/ec2-user/webapp/config/app.conf
+
+# Change ownership to root recursively
+sudo chown -R root:root /home/ec2-user/webapp/
+
+# Verify full structure
+ls -lR /home/ec2-user/webapp/
+
+**Screenshot**
+
+ <img width="975" height="482" alt="image" src="https://github.com/user-attachments/assets/de613a0e-d556-426e-b075-f1a8369c9add" />
+---------------------------------------------------------------------------------------------------------------------------------------------------
+
 **Question 2: Write an Interactive Log Script**
 
 Objective: Using the webapp/ structure from Question 1, write a bash script that takes user input, reads a config file, and writes timestamped log entries. The log entries you create here will be the input for Question 3.
@@ -82,6 +113,32 @@ Brief Steps:
 
 ● Check the log file was updated: cat /home/ec2-user/webapp/logs/app.log
 
+----------------------------**Solution:**------------------------------------------------------------
+
+# Create the script (no vim — direct write)
+sudo bash -c 'cat > /home/ec2-user/webapp/scripts/log_user.sh << EOF
+#!/bin/bash
+read -p "Enter your name: " username
+cat /home/ec2-user/webapp/config/app.conf
+echo "Login: \$username Date: \$(date)" >> /home/ec2-user/webapp/logs/app.log
+cat /home/ec2-user/webapp/logs/app.log
+EOF'
+
+# Give execute permission
+sudo chmod +x /home/ec2-user/webapp/scripts/log_user.sh
+
+# Run 3 times with different names
+sudo /home/ec2-user/webapp/scripts/log_user.sh   # Enter: Chirag
+sudo /home/ec2-user/webapp/scripts/log_user.sh   # Enter: Priya
+sudo /home/ec2-user/webapp/scripts/log_user.sh   # Enter: Ravi
+
+# Verify log entries
+cat /home/ec2-user/webapp/logs/app.log
+
+**Screenshot**
+
+ <img width="975" height="480" alt="image" src="https://github.com/user-attachments/assets/65780397-cd92-4d7d-8a6f-5c68ee2eaab0" />
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
 **Question 3: User Management and File Permission Control**
 
 Objective: Create 4 Linux users. Two of them must have write access to the log_user.sh script created in Question 2, and the other two must have read-only access. Use Linux groups and chmod to control this.
@@ -129,28 +186,68 @@ Brief Steps:
 ● Test read-only access (devuser3/devuser4): su - devuser3  then  cat /home/ec2-user/webapp/scripts/log_user.sh
 
  
+----------------------------**Solution:**------------------------------------------------------------
+ # Create writers group
+sudo groupadd writers
 
-Note: Questions 1 → 2 → 3 are intentionally connected. The directory and script from Q1 & Q2 are the foundation Q3 builds on. Complete them in order.
+# Create 4 users with home directories
+sudo useradd -m devuser1
+sudo useradd -m devuser2
+sudo useradd -m devuser3
+sudo useradd -m devuser4
 
+# Set passwords for all users
+sudo passwd devuser1
+sudo passwd devuser2
+sudo passwd devuser3
+sudo passwd devuser4
 
+# Add devuser1 and devuser2 to writers group
+sudo usermod -aG writers devuser1
+sudo usermod -aG writers devuser2
 
-**Solution:**
+# Change group ownership of script to writers
+sudo chown root:writers /home/ec2-user/webapp/scripts/log_user.sh
 
-**Question 1:** Set Up Your DevOps Project Structure:
- 
+# Set 664 permissions
+sudo chmod 664 /home/ec2-user/webapp/scripts/log_user.sh
 
-**2. Question 2:** Write an Interactive Log Script
- 
+# Verify permissions
+ls -l /home/ec2-user/webapp/scripts/log_user.sh
 
-**3.Question 3**
- 
- 
- 
- 
- 
- 
+# Test devuser1 — write should succeed
+su - devuser1
+echo 'test' >> /home/ec2-user/webapp/scripts/log_user.sh
+exit
 
-Commands :
+# Test devuser2 — write should succeed
+su - devuser2
+echo 'test' >> /home/ec2-user/webapp/scripts/log_user.sh
+exit
+
+# Test devuser3 — write should fail
+su - devuser3
+cat /home/ec2-user/webapp/scripts/log_user.sh
+echo 'test' >> /home/ec2-user/webapp/scripts/log_user.sh
+exit
+
+# Test devuser4 — write should fail
+su - devuser4
+cat /home/ec2-user/webapp/scripts/log_user.sh
+echo 'test' >> /home/ec2-user/webapp/scripts/log_user.sh
+exit
+
+**Screenshot**
+
+<img width="975" height="46" alt="image" src="https://github.com/user-attachments/assets/b73136bc-112a-488b-9a43-95845f5aae58" />
+<img width="975" height="131" alt="image" src="https://github.com/user-attachments/assets/0fd8e127-183b-46ea-ab30-412a73030944" />
+<img width="975" height="135" alt="image" src="https://github.com/user-attachments/assets/871e6700-59d3-4c54-b448-072f616c0000" />
+<img width="975" height="150" alt="image" src="https://github.com/user-attachments/assets/9a431034-3430-43ad-b249-8e0748826643" />
+<img width="975" height="807" alt="image" src="https://github.com/user-attachments/assets/6ac72701-26e2-4f12-99c3-ba004917d273" />
+<img width="975" height="119" alt="image" src="https://github.com/user-attachments/assets/aa7288fb-fe20-4792-a14d-39c2e8b2e450" />
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+**Commands :**
 Question 1:
 # Create all directories
 sudo mkdir -p /home/ec2-user/webapp/scripts /home/ec2-user/webapp/logs /home/ec2-user/webapp/config
